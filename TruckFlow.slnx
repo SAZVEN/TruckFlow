@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TruckFlow.Api/TruckFlow.Api.csproj" />
+    <Project Path="src/TruckFlow.Application/TruckFlow.Application.csproj" />
+    <Project Path="src/TruckFlow.Domain/TruckFlow.Domain.csproj" />
+    <Project Path="src/TruckFlow.Infrastructure/TruckFlow.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TruckFlow.Application.Tests/TruckFlow.Application.Tests.csproj" />
+    <Project Path="tests/TruckFlow.Domain.Tests/TruckFlow.Domain.Tests.csproj" />
+    <Project Path="tests/TruckFlow.IntegrationTests/TruckFlow.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
