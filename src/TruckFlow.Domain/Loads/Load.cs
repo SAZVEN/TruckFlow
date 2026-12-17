@@ -294,7 +294,52 @@ public sealed class Load : Entity<Guid>
                 "Expiration must be in the future and no later than pickup.");
         }
     }
-        
+    public void ChangeTitle(
+    string newTitle,
+    DateTimeOffset now)
+    {
+        EnsureEditable();
+        ValidateTitle(newTitle);
+
+        Title = newTitle.Trim();
+
+        UpdatedAt = now.ToUniversalTime();
     }
+    public void ChangeRoute(
+    int originCityId,
+    int destinationCityId,
+    DateTimeOffset now)
+    {
+        EnsureEditable();
+
+        ValidateRoute(originCityId, destinationCityId);
+
+        OriginCityId = originCityId;
+
+        DestinationCityId = destinationCityId;
+
+        UpdatedAt = now.ToUniversalTime();
+    }
+
+    public void Reschedule(
+    DateTimeOffset pickupDate,
+    DateTimeOffset expiresAt,
+    DateTimeOffset now)
+    {
+        EnsureEditable();
+
+        ValidateDates(pickupDate, expiresAt, now);
+
+        PickupDate = pickupDate.ToUniversalTime();
+
+        ExpiresAt = expiresAt.ToUniversalTime();
+
+        UpdatedAt = now.ToUniversalTime();
+    }
+
+
+
+
+}
 
 
