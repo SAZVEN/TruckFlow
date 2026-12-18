@@ -1,30 +1,36 @@
-//var builder = WebApplication.CreateBuilder(args);
+using Microsoft.EntityFrameworkCore;
+using TruckFlow.Infrastructure.Persistence;
 
-//builder.Services.AddControllers();
+var builder = WebApplication.CreateBuilder(args);
 
-//builder.Services.AddAuthorization();
+builder.Services.AddControllers();
 
-//builder.Services.AddOpenApi();
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString(
+            "DefaultConnection"));
+});
 
-//var app = builder.Build();
+builder.Services.AddAuthorization();
 
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapOpenApi();
-//}
+builder.Services.AddOpenApi();
 
-//app.UseHttpsRedirection();
+var app = builder.Build();
 
-//app.UseAuthorization();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
-//app.MapControllers();
+app.UseHttpsRedirection();
 
-//app.Run();
+app.UseAuthorization();
 
-//public partial class Program { }
+app.MapControllers();
 
+app.Run();
 
-
-
-
-
+public partial class Program
+{
+}
