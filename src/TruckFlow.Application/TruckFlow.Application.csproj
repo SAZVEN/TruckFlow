@@ -7,8 +7,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference
-		  Include="..\TruckFlow.Domain\TruckFlow.Domain.csproj" />
+		<ProjectReference Include="..\TruckFlow.Domain\TruckFlow.Domain.csproj" />
 	</ItemGroup>
 
 </Project>

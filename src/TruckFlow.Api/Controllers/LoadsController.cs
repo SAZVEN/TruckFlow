@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TruckFlow.Application.Loads;
+using TruckFlow.Domain.Loads;
 using TruckFlow.Infrastructure.Persistence;
 
 namespace TruckFlow.Api.Controllers;
@@ -17,23 +19,25 @@ public sealed class LoadsController
         _dbContext = dbContext;
     }
 
-    [HttpGet]
-    public async Task<IActionResult> GetAll(
+    [HttpGet("published")]
+    public async Task<ActionResult<IReadOnlyList<LoadListItemDto>>>
+    GetPublished(
         CancellationToken cancellationToken)
     {
         var loads = await _dbContext.Loads
             .AsNoTracking()
+            .Where(x => x.Status == LoadStatus.Published)
             .OrderByDescending(x => x.CreatedAt)
-            .Select(x => new
-            {
+            .Select(x => new LoadListItemDto(
                 x.Id,
                 x.Title,
                 x.WeightInKg,
                 x.SuggestedPrice,
-                x.Status
-            })
+                x.OriginCityId,
+                x.DestinationCityId,
+                (int)x.Status))
             .ToListAsync(cancellationToken);
 
         return Ok(loads);
     }
-}
+} 
