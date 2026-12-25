@@ -1,43 +1,50 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using TruckFlow.Api.Contracts.Loads;
+using TruckFlow.Application.Common.Models;
 using TruckFlow.Application.Loads;
-using TruckFlow.Domain.Loads;
-using TruckFlow.Infrastructure.Persistence;
 
 namespace TruckFlow.Api.Controllers;
 
 [ApiController]
 [Route("api/loads")]
-public sealed class LoadsController
-    : ControllerBase
+public sealed class LoadsController : ControllerBase
 {
-    private readonly ApplicationDbContext _dbContext;
+    private readonly SearchLoadsService _searchLoadsService;
 
     public LoadsController(
-        ApplicationDbContext dbContext)
+        SearchLoadsService searchLoadsService)
     {
-        _dbContext = dbContext;
+        _searchLoadsService = searchLoadsService;
     }
 
-    [HttpGet("published")]
-    public async Task<ActionResult<IReadOnlyList<LoadListItemDto>>>
-    GetPublished(
-        CancellationToken cancellationToken)
+    [HttpGet]
+    [ProducesResponseType(
+        typeof(PagedResult<LoadListItemDto>),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(
+        StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<LoadListItemDto>>>
+        Search(
+            [FromQuery] SearchLoadsRequest request,
+            CancellationToken cancellationToken)
     {
-        var loads = await _dbContext.Loads
-            .AsNoTracking()
-            .Where(x => x.Status == LoadStatus.Published)
-            .OrderByDescending(x => x.CreatedAt)
-            .Select(x => new LoadListItemDto(
-                x.Id,
-                x.Title,
-                x.WeightInKg,
-                x.SuggestedPrice,
-                x.OriginCityId,
-                x.DestinationCityId,
-                (int)x.Status))
-            .ToListAsync(cancellationToken);
+        var query = new SearchLoadsQuery(
+            OriginCityId: request.OriginCityId,
+            DestinationCityId: request.DestinationCityId,
+            VehicleTypeId: request.VehicleTypeId,
+            MinWeight: request.MinWeight,
+            MaxWeight: request.MaxWeight,
+            MinPrice: request.MinPrice,
+            MaxPrice: request.MaxPrice,
+            Search: request.Search,
+            Sort: request.Sort,
+            Page: request.Page,
+            PageSize: request.PageSize);
 
-        return Ok(loads);
+        var result = await _searchLoadsService.SearchAsync(
+            query,
+            cancellationToken);
+
+        return Ok(result);
     }
-} 
+}

@@ -1,20 +1,30 @@
 using Microsoft.EntityFrameworkCore;
+using TruckFlow.Application.Loads;
 using TruckFlow.Infrastructure.Persistence;
+using TruckFlow.Infrastructure.Persistence.Queries;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-{
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString(
-            "DefaultConnection"));
-});
-
 builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<ApplicationDbContext>(
+    options =>
+    {
+        options.UseSqlServer(
+            builder.Configuration.GetConnectionString(
+                "DefaultConnection"));
+    });
+
+builder.Services.AddSingleton<TimeProvider>(
+    TimeProvider.System);
+
+builder.Services.AddScoped<ILoadReadStore, EfLoadReadStore>();
+
+builder.Services.AddScoped<SearchLoadsService>();
 
 var app = builder.Build();
 
