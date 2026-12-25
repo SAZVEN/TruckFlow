@@ -1,10 +1,15 @@
 ﻿using TruckFlow.Domain.Common;
 using TruckFlow.Domain.Exceptions;
+using TruckFlow.Domain.Offers;
 
 namespace TruckFlow.Domain.Loads;
 
 public sealed class Load : Entity<Guid>
 {
+    private readonly List<Offer> _offers = [];
+    public byte[] RowVersion { get; private set; } = [];
+    public IReadOnlyCollection<Offer> Offers =>
+        _offers.AsReadOnly();
     public const int MaxTitleLength = 150;
 
     public const int MaxDescriptionLength = 2000;

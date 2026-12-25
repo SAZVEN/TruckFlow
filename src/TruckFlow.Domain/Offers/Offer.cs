@@ -1,10 +1,19 @@
 ﻿using TruckFlow.Domain.Common;
+using TruckFlow.Domain.Drivers;
 using TruckFlow.Domain.Exceptions;
+using TruckFlow.Domain.Loads;
+using TruckFlow.Domain.Vehicles;
 
 namespace TruckFlow.Domain.Offers;
 
 public sealed class Offer : Entity<Guid>
 {
+    public Load Load { get; private set; } = null!;
+
+    public byte[] RowVersion { get; private set; } = [];
+    public DriverProfile Driver { get; private set; } = null!;
+
+    public Vehicle Vehicle { get; private set; } = null!;
     public Guid LoadId { get; private set; }
 
     public Guid DriverId { get; private set; }

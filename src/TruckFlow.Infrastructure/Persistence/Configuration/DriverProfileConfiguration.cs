@@ -36,6 +36,10 @@ public sealed class DriverProfileConfiguration
             .HasConversion<int>()
             .IsRequired();
 
-        builder.Ignore(x => x.VehicleIds);
+        builder.HasMany(x => x.Vehicles)
+    .WithOne(x => x.Driver)
+    .HasForeignKey(x => x.DriverId)
+    .OnDelete(DeleteBehavior.Restrict);
+
     }
 }

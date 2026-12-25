@@ -1,10 +1,12 @@
 ﻿using TruckFlow.Domain.Common;
+using TruckFlow.Domain.Drivers;
 using TruckFlow.Domain.Exceptions;
 
 namespace TruckFlow.Domain.Vehicles;
 
 public sealed class Vehicle : Entity<Guid>
 {
+    public DriverProfile Driver { get; private set; } = null!;
     public Guid DriverId { get; private set; }
 
     public int VehicleTypeId { get; private set; }

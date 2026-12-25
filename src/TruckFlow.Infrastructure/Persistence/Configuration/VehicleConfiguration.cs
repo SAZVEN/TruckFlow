@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TruckFlow.Domain.Drivers;
 using TruckFlow.Domain.Vehicles;
 
 namespace TruckFlow.Infrastructure.Persistence.Configurations;
@@ -30,5 +31,10 @@ public sealed class VehicleConfiguration
             .IsRequired();
 
         builder.HasIndex(x => x.DriverId);
+
+        builder.HasOne(x => x.Driver)
+    .WithMany(x => x.Vehicles)
+    .HasForeignKey(x => x.DriverId)
+    .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -37,5 +37,9 @@ public sealed class LoadConfiguration
             .IsRequired();
 
         builder.Property(x => x.UpdatedAt);
+
+        builder.Property(x => x.RowVersion)
+    .IsRowVersion()
+    .IsConcurrencyToken();
     }
 }

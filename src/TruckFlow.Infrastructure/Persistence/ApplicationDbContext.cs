@@ -10,6 +10,8 @@ namespace TruckFlow.Infrastructure.Persistence;
 public sealed class ApplicationDbContext
     : DbContext
 {
+    public DbSet<VehicleType> VehicleTypes =>
+    Set<VehicleType>();
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {

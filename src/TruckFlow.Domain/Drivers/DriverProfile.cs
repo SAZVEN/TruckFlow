@@ -1,11 +1,16 @@
-﻿using TruckFlow.Domain.Common;
+﻿
+using TruckFlow.Domain.Common;
 using TruckFlow.Domain.Exceptions;
+using TruckFlow.Domain.Vehicles;
 
 namespace TruckFlow.Domain.Drivers;
 
 public sealed class DriverProfile : Entity<Guid>
 {
-    private readonly List<Guid> _vehicleIds = [];
+    private readonly List<Vehicle> _vehicles = [];
+
+    public IReadOnlyCollection<Vehicle> Vehicles =>
+        _vehicles.AsReadOnly();
 
     public Guid UserId { get; private set; }
 
@@ -16,9 +21,6 @@ public sealed class DriverProfile : Entity<Guid>
     public string NationalCode { get; private set; } = null!;
 
     public DriverStatus Status { get; private set; }
-
-    public IReadOnlyCollection<Guid> VehicleIds =>
-        _vehicleIds.AsReadOnly();
 
     private DriverProfile()
     {
@@ -81,20 +83,5 @@ public sealed class DriverProfile : Entity<Guid>
                 "Only active drivers can be suspended.");
 
         Status = DriverStatus.Suspended;
-    }
-
-    public void AddVehicle(Guid vehicleId)
-    {
-        if (vehicleId == Guid.Empty)
-            throw new DomainException(
-                "Driver.InvalidVehicle",
-                "Vehicle identifier is required.");
-
-        if (_vehicleIds.Contains(vehicleId))
-            throw new DomainException(
-                "Driver.DuplicateVehicle",
-                "Vehicle is already assigned.");
-
-        _vehicleIds.Add(vehicleId);
     }
 }

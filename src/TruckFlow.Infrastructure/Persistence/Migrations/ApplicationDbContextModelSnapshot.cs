@@ -88,6 +88,12 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
                     b.Property<int>("RequiredVehicleTypeId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<Guid>("ShipperId")
                         .HasColumnType("uniqueidentifier");
 
@@ -130,6 +136,12 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("LoadId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -138,7 +150,13 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LoadId", "DriverId");
+                    b.HasIndex("DriverId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.HasIndex("LoadId", "DriverId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 1");
 
                     b.ToTable("Offers", (string)null);
                 });
@@ -172,6 +190,9 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OfferId")
+                        .IsUnique();
 
                     b.ToTable("Trips", (string)null);
                 });
@@ -210,8 +231,61 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
                     b.ToTable("Vehicles", (string)null);
                 });
 
+            modelBuilder.Entity("TruckFlow.Domain.Vehicles.VehicleType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("VehicleTypes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Truck"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Trailer"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Pickup"
+                        });
+                });
+
             modelBuilder.Entity("TruckFlow.Domain.Offers.Offer", b =>
                 {
+                    b.HasOne("TruckFlow.Domain.Drivers.DriverProfile", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TruckFlow.Domain.Loads.Load", "Load")
+                        .WithMany("Offers")
+                        .HasForeignKey("LoadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TruckFlow.Domain.Vehicles.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.OwnsOne("TruckFlow.Domain.Common.Money", "ProposedPrice", b1 =>
                         {
                             b1.Property<Guid>("OfferId")
@@ -236,8 +310,14 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("OfferId");
                         });
 
+                    b.Navigation("Driver");
+
+                    b.Navigation("Load");
+
                     b.Navigation("ProposedPrice")
                         .IsRequired();
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("TruckFlow.Domain.Trips.Trip", b =>
@@ -256,7 +336,7 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
                                 .IsRequired()
                                 .HasMaxLength(3)
                                 .HasColumnType("nvarchar(3)")
-                                .HasColumnName("AgreedCurrency");
+                                .HasColumnName("Currency");
 
                             b1.HasKey("TripId");
 
@@ -268,6 +348,27 @@ namespace TruckFlow.Infrastructure.Persistence.Migrations
 
                     b.Navigation("AgreedPrice")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TruckFlow.Domain.Vehicles.Vehicle", b =>
+                {
+                    b.HasOne("TruckFlow.Domain.Drivers.DriverProfile", "Driver")
+                        .WithMany("Vehicles")
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Driver");
+                });
+
+            modelBuilder.Entity("TruckFlow.Domain.Drivers.DriverProfile", b =>
+                {
+                    b.Navigation("Vehicles");
+                });
+
+            modelBuilder.Entity("TruckFlow.Domain.Loads.Load", b =>
+                {
+                    b.Navigation("Offers");
                 });
 #pragma warning restore 612, 618
         }

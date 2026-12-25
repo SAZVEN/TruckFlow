@@ -36,7 +36,7 @@ public sealed class TripConfiguration
                     .IsRequired();
 
                 money.Property(x => x.Currency)
-                    .HasColumnName("AgreedCurrency")
+                    .HasColumnName("Currency")
                     .HasMaxLength(3)
                     .IsRequired();
             });
@@ -54,5 +54,8 @@ public sealed class TripConfiguration
 
         builder.Property(x => x.CreatedAt)
             .IsRequired();
+
+        builder.HasIndex(x => x.OfferId)
+            .IsUnique();
     }
 }
